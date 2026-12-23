@@ -41,15 +41,42 @@ object XLiveHttpBridge {
         client.dispatcher.cancelAll()
     }
 
+    private fun isPrivateOrLocalHost(host: String): Boolean {
+        val h = host.lowercase().trim()
+        if (h == "localhost" || h == "127.0.0.1" || h == "::1") return true
+        // RFC1918 + link-local ranges
+        if (h.startsWith("10.") || h.startsWith("192.168.") || h.startsWith("169.254.")) return true
+        if (h.startsWith("172.")) {
+            val parts = h.removePrefix("172.").split(".")
+            if (parts.isNotEmpty()) {
+                val second = parts[0].toIntOrNull()
+                if (second != null && second in 16..31) return true
+            }
+        }
+        // mDNS / local naming
+        if (h.endsWith(".local") || h.endsWith(".lan") || h.endsWith(".home")) return true
+        return false
+    }
+
     private fun normalizeUrl(url: String): String {
         val trimmed = url.trim()
-        return if (trimmed.startsWith("http://", ignoreCase = true) ||
+        val hasScheme = trimmed.startsWith("http://", ignoreCase = true) ||
             trimmed.startsWith("https://", ignoreCase = true)
-        ) {
-            trimmed
-        } else {
-            "http://$trimmed"
+        val finalUrl = if (hasScheme) trimmed else "http://$trimmed"
+        // Bloquer HTTP vers des hôtes publics : forcer HTTPS.
+        if (finalUrl.startsWith("http://", ignoreCase = true)) {
+            val host = try {
+                java.net.URL(finalUrl).host
+            } catch (_: Exception) {
+                ""
+            }
+            if (host.isNotEmpty() && !isPrivateOrLocalHost(host)) {
+                throw IllegalArgumentException(
+                    "HTTP cleartext vers un hôte public n'est pas autorisé. Utilisez HTTPS ou un serveur local."
+                )
+            }
         }
+        return finalUrl
     }
 
     private fun clientWithTimeout(timeoutSec: Int): OkHttpClient {
@@ -76,7 +103,11 @@ object XLiveHttpBridge {
 
     @JvmStatic
     fun get(url: String, timeoutSec: Int): HttpResponse {
-        val normalized = normalizeUrl(url)
+        val normalized = try {
+            normalizeUrl(url)
+        } catch (t: Throwable) {
+            return HttpResponse(0, ByteArray(0), t.message ?: "Invalid URL")
+        }
         val request = Request.Builder()
             .url(normalized)
             .get()
@@ -88,7 +119,11 @@ object XLiveHttpBridge {
 
     @JvmStatic
     fun postJson(url: String, jsonBody: String): HttpResponse {
-        val normalized = normalizeUrl(url)
+        val normalized = try {
+            normalizeUrl(url)
+        } catch (t: Throwable) {
+            return HttpResponse(0, ByteArray(0), t.message ?: "Invalid URL")
+        }
         val body = jsonBody.toRequestBody(JSON_MEDIA_TYPE)
         val request = Request.Builder()
             .url(normalized)
@@ -101,7 +136,11 @@ object XLiveHttpBridge {
 
     @JvmStatic
     fun postBinary(url: String, data: ByteArray): HttpResponse {
-        val normalized = normalizeUrl(url)
+        val normalized = try {
+            normalizeUrl(url)
+        } catch (t: Throwable) {
+            return HttpResponse(0, ByteArray(0), t.message ?: "Invalid URL")
+        }
         val body = data.toRequestBody(FORM_BINARY_MEDIA_TYPE)
         val request = Request.Builder()
             .url(normalized)
@@ -114,7 +153,11 @@ object XLiveHttpBridge {
 
     @JvmStatic
     fun delete(url: String): HttpResponse {
-        val normalized = normalizeUrl(url)
+        val normalized = try {
+            normalizeUrl(url)
+        } catch (t: Throwable) {
+            return HttpResponse(0, ByteArray(0), t.message ?: "Invalid URL")
+        }
         val request = Request.Builder()
             .url(normalized)
             .delete()
@@ -132,7 +175,11 @@ object XLiveHttpBridge {
 
     @JvmStatic
     fun heartbeat(url: String): Boolean {
-        val normalized = normalizeUrl(url)
+        val normalized = try {
+            normalizeUrl(url)
+        } catch (_: Throwable) {
+            return false
+        }
         val request = Request.Builder()
             .url(normalized)
             .head()

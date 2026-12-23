@@ -182,15 +182,15 @@ android {
             versionNameSuffix '-uitest'
             matchingFallbacks = ['debug']
         }
-release {
-    // -PxendroidReleaseIdSuffix=.fork.opt installs a test build alongside the
-    // regular one; -PxendroidReleaseDebuggable allows run-as/simpleperf on it.
-    applicationIdSuffix project.findProperty('xendroidReleaseIdSuffix') ?: '.fork'
-    debuggable project.hasProperty('xendroidReleaseDebuggable')
-    minifyEnabled false
-    shrinkResources false
-      }
-        
+        release {
+            // -PxendroidReleaseIdSuffix=.fork.opt installs a test build alongside the
+            // regular one; -PxendroidReleaseDebuggable allows run-as/simpleperf on it.
+            applicationIdSuffix project.findProperty('xendroidReleaseIdSuffix') ?: '.fork'
+            debuggable project.hasProperty('xendroidReleaseDebuggable')
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
     }
 }
 

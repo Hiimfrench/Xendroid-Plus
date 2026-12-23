@@ -788,6 +788,22 @@ class EmulatorHostActivity : ComponentActivity(), SurfaceHolder.Callback {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Sécurité : EmulatorHostActivity est exportée. N'accepter que les intents
+        // provenant de cette app (package explicite ou calling package identique).
+        // Les shortcuts épinglés et les launches internes définissent setPackage(self).
+        val selfPackage = packageName
+        val intentPackage = intent?.`package`
+        val callingPackage = callingPackage
+        if (intentPackage != null && intentPackage != selfPackage) {
+            Log.w(TAG, "Rejected launch intent from external package: $intentPackage")
+            finish()
+            return
+        }
+        if (intentPackage == null && callingPackage != null && callingPackage != selfPackage) {
+            Log.w(TAG, "Rejected launch intent from external caller: $callingPackage")
+            finish()
+            return
+        }
         uiScale = xendroid.compose.ui.theme.UiScaleStore.read(this)
         buttonGlyphStyle.value = xendroid.compose.gamepad.ButtonGlyphs.read(this)
         // The in-game menu takes the Xbox 360 Experience's look too; read once per game process.
