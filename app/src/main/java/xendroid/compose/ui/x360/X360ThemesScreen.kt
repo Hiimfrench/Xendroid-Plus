@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,16 +31,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import xendroid.compose.ui.design.XdCard
-import xendroid.compose.ui.design.XdSection
+import xendroid.compose.ui.design.XdIcons
 
 /**
  * Screen de gestion des thèmes X360.
- * Affiche les presets de base, les extensions, et les options.
+ * Affiche les presets extensions et les options.
+ * N'utilise que des composants Compose standard et XdCard.
  */
 @Composable
 fun X360ThemesScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    var selectedBasePreset by remember { mutableStateOf<X360ThemePreset?>(null) }
     var selectedExtraPreset by remember { mutableStateOf<X360ExtraPreset?>(null) }
     var transitionEnabled by remember { mutableStateOf(true) }
     var particlesEnabled by remember { mutableStateOf(true) }
@@ -65,12 +66,9 @@ fun X360ThemesScreen(modifier: Modifier = Modifier) {
             )
         }
 
-        // Presets de base sont gérés par le payload animated-themes.
-        // Voir Settings > Interface > Thème Xbox 360 Experience.
-
         // Presets extensions
         item {
-            XdSection(title = "Presets extensions") {
+            XdCard(title = "Presets extensions", icon = XdIcons.monitor) {
                 X360ExtraPreset.entries.forEach { preset ->
                     val palette = X360ExtraPalettes.forPreset(preset)
                     ThemePresetRow(
@@ -100,7 +98,7 @@ fun X360ThemesScreen(modifier: Modifier = Modifier) {
 
         // Options
         item {
-            XdSection(title = "Options") {
+            XdCard(title = "Options", icon = XdIcons.sliders) {
                 OptionRow(
                     title = "Transitions fluides",
                     subtitle = "Fondu entre les changements de thème",
@@ -124,7 +122,7 @@ fun X360ThemesScreen(modifier: Modifier = Modifier) {
 
         // Preset VERTIGO
         item {
-            XdSection(title = "Presets spéciaux") {
+            XdCard(title = "Presets spéciaux", icon = XdIcons.star) {
                 ThemePresetRow(
                     title = VertigoTheme.THEME_TITLE,
                     subtitle = VertigoTheme.THEME_SUBTITLE,
