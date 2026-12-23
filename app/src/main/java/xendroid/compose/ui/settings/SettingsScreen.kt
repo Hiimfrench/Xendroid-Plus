@@ -75,6 +75,7 @@ class SettingsLinks(
     val onCompare: () -> Unit = {},
     val onControllerTest: () -> Unit = {},
     val onAbout: () -> Unit = {},
+    val onX360Themes: () -> Unit = {},
     /** The library's name and art of a Title ID (null: not in the library). */
     val gameName: (String) -> String? = { null },
     val gameArt: (String) -> Any? = { null },
@@ -196,6 +197,7 @@ fun SettingsScreen(vm: SettingsViewModel, onBack: () -> Unit, links: SettingsLin
                 X360StartupVideoOption()
                 X360SoundPackOption()
                 X360BackgroundOption()
+                X360ThemesLinkOption(links)
                 X360AvatarOption()
                 X360BackupOption()
                 SettingLevelOption(panel.level) { panel.level = it }
@@ -417,5 +419,23 @@ private fun DiagnosticsBody(links: SettingsLinks, onLogLevel: () -> Unit) {
         XdListRow(stringResource(R.string.xd_set_log_level), icon = XdIcons.sliders, subtitle = stringResource(R.string.xd_set_log_level_sub), divider = false) {
             XdButton(stringResource(R.string.xd_data_open), onLogLevel, size = XdButtonSize.SM, kind = XdButtonKind.GHOST)
         }
+    }
+}
+
+/** Bouton pour accéder à l'écran de gestion des thèmes X360 (presets extensions, options). */
+@Composable
+private fun X360ThemesLinkOption(links: SettingsLinks) {
+    XdCard(title = "Thèmes X360", icon = XdIcons.monitor) {
+        Text(
+            text = "Presets extensions, transitions et particules",
+            style = XdText.note,
+            color = Xd.colors.fg3,
+        )
+        XdButton(
+            text = "Ouvrir",
+            onClick = links.onX360Themes,
+            size = XdButtonSize.SM,
+            kind = XdButtonKind.GHOST,
+        )
     }
 }

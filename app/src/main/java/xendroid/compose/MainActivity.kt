@@ -231,6 +231,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Initialize X360 theme extensions (extra presets, transitions, particles)
+        xendroid.compose.ui.x360.X360ThemeExtensions.ensureLoaded(this)
         // First, under every Back the screens add; without an owner, so it is never re-added
         // above them when the activity starts again.
         onBackPressedDispatcher.addCallback(exitGuard)
