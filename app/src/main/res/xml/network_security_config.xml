@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <!--
-        Allow user-configured LAN/community HTTP servers (e.g. local Xenia-WebServices
-        instances, local signaling, or XboxUnity http cover redirects). All built-in app
-        defaults remain strictly HTTPS.
+        Cleartext (HTTP) est nécessaire pour les serveurs Xbox Live / P2P
+        configurés par l'utilisateur (serveurs locaux, LAN, VPN, etc.).
+
+        Une validation au niveau applicatif (XLiveHttpBridge.normalizeUrl)
+        bloque les connexions HTTP vers les hôtes publics : seuls les
+        réseaux locaux/privés (RFC1918, localhost, .local) sont autorisés
+        en HTTP. Tous les autres hôtes doivent utiliser HTTPS.
     -->
     <base-config cleartextTrafficPermitted="true" />
 </network-security-config>
