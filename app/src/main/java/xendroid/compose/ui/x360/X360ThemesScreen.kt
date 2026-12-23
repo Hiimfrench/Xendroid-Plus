@@ -65,20 +65,8 @@ fun X360ThemesScreen(modifier: Modifier = Modifier) {
             )
         }
 
-        // Presets de base (du payload)
-        item {
-            XdSection(title = "Presets de base") {
-                X360ThemePreset.entries.forEach { preset ->
-                    ThemePresetRow(
-                        title = preset.title,
-                        subtitle = preset.subtitle,
-                        color = X360ThemeEngine.paletteFor(preset).green,
-                        isSelected = false, // Le payload gère la sélection
-                        onClick = { /* Le payload gère via X360ThemeEngine */ },
-                    )
-                }
-            }
-        }
+        // Presets de base sont gérés par le payload animated-themes.
+        // Voir Settings > Interface > Thème Xbox 360 Experience.
 
         // Presets extensions
         item {
