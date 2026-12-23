@@ -59,11 +59,9 @@ object VertigoTheme {
     )
 
     /** Métadonnées du preset. */
-    val Info = X360ExtraPreset(
-        id = "vertigo",
-        title = "VERTIGO",
-        subtitle = "Super-héros vert/argent · Énergie Xbox",
-    )
+    const val THEME_ID = "vertigo"
+    const val THEME_TITLE = "VERTIGO"
+    const val THEME_SUBTITLE = "Super-héros vert/argent · Énergie Xbox"
 
     /**
      * Applique le thème VERTIGO au moteur de thèmes existant.
