@@ -1659,7 +1659,9 @@ std::unique_ptr<VulkanDevice> VulkanDevice::CreateIfSupported(
   device->properties_.driverVersion = properties.driverVersion;
   device->properties_.vendorID = properties.vendorID;
   device->properties_.deviceID = properties.deviceID;
-  std::strcpy(device->properties_.deviceName, properties.deviceName);
+  std::strncpy(device->properties_.deviceName, properties.deviceName,
+               VK_MAX_PHYSICAL_DEVICE_NAME_SIZE - 1);
+  device->properties_.deviceName[VK_MAX_PHYSICAL_DEVICE_NAME_SIZE - 1] = '\0';
   std::memcpy(device->properties_.pipelineCacheUUID, properties.pipelineCacheUUID,
               VK_UUID_SIZE);
   if (get_physical_device_properties2_supported &&
