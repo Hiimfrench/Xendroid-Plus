@@ -193,11 +193,9 @@ jobs:
               tmp_dir = Path(tmp)
               with zipfile.ZipFile(io.BytesIO(raw_zip), "r") as zf:
                   zf.extractall(tmp_dir)
-              # Dummy workflow path so apply script does not overwrite itself
               (tmp_dir / ".github" / "workflows").mkdir(parents=True, exist_ok=True)
               (tmp_dir / ".github" / "workflows" / "build-animated-themes.yml").write_text("# managed\n")
               script = tmp_dir / "apply_xendroid_animated_mod.py"
-              # Prevent overwriting our live workflow file
               txt = script.read_text(encoding="utf-8").replace(
                   "shutil.copy2(wf_src, wf_dst)",
                   "print('[SKIP] Workflow déjà en place')"
@@ -211,20 +209,53 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android NDK, CMake & shader tools
+      - name: Configure Preinstalled Android SDK, NDK, CMake & tools
+        shell: bash
         run: |
+          set -e
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "Using Android SDK at: $SDK_DIR"
+
+          # Find sdkmanager in preinstalled SDK (no external setup-android action needed)
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found, downloading latest commandlinetools..."
+            mkdir -p "$SDK_DIR/cmdline-tools"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/cmdline-tools.zip
+            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-unpack
+            rm -rf "$SDK_DIR/cmdline-tools/latest"
+            mv /tmp/cmdline-unpack/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
+
           sudo apt-get update
-          sudo apt-get install -y ninja-build glslang-tools spirv-tools pkg-config
-          yes | sdkmanager --licenses || true
-          NDK_VER=$(grep -Eo 'ndkVersion\s*=\s*"[^"]+"' app/build.gradle.kts 2>/dev/null | head -n1 | cut -d'"' -f2)
+          sudo apt-get install -y ninja-build glslang-tools spirv-tools pkg-config clang lld
+
+          set +o pipefail || true
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
+
+          NDK_VER=$(grep -Eo 'ndkVersion\s*=\s*"[^"]+"' app/build.gradle.kts 2>/dev/null | head -n1 | cut -d'"' -f2 || true)
+          if [ -z "$NDK_VER" ]; then
+            NDK_VER=$(ls -1 "$SDK_DIR/ndk" 2>/dev/null | sort -V | tail -n1 || true)
+          fi
           NDK_VER="${NDK_VER:-27.2.12479018}"
-          CMAKE_VER=$(grep -Eo 'version\s*=\s*"3\.[0-9]+\.[0-9]+"' app/build.gradle.kts 2>/dev/null | head -n1 | cut -d'"' -f2)
+
+          CMAKE_VER=$(grep -Eo 'version\s*=\s*"3\.[0-9]+\.[0-9]+"' app/build.gradle.kts 2>/dev/null | head -n1 | cut -d'"' -f2 || true)
           CMAKE_VER="${CMAKE_VER:-3.22.1}"
-          echo "Installing ndk;$NDK_VER and cmake;$CMAKE_VER"
-          sdkmanager "cmake;$CMAKE_VER" "ndk;$NDK_VER"
+
+          COMPILE_SDK=$(grep -Eo 'compileSdk\s*=?\s*[0-9]+' app/build.gradle.kts 2>/dev/null | head -n1 | grep -Eo '[0-9]+' || true)
+          COMPILE_SDK="${COMPILE_SDK:-35}"
+
+          echo "Installing platforms;android-$COMPILE_SDK, cmake;$CMAKE_VER, ndk;$NDK_VER"
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-$COMPILE_SDK" "cmake;$CMAKE_VER" "ndk;$NDK_VER"
+
+          echo "ANDROID_NDK_HOME=$SDK_DIR/ndk/$NDK_VER" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$SDK_DIR/ndk/$NDK_VER" >> "$GITHUB_ENV"
 
       - name: Cache Gradle
         uses: actions/cache@v4
@@ -235,6 +266,7 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
 
       - name: Build APK
+        shell: bash
         run: |
           chmod +x ./gradlew
           if [ -n "${{ secrets.KEYSTORE_B64 }}" ]; then
