@@ -118,6 +118,7 @@ object Routes {
     /** Game folders screen reachable from Settings and the controller Start menu (#133). */
     const val GAME_FOLDERS = "game_folders"
     const val X360_THEMES = "x360_themes"
+    const val BLADES = "blades"
 }
 
 /** The game sheet's route for [game], opened at [section] (null: the overview). */
@@ -406,6 +407,9 @@ fun AppNavHost(
         composable(Routes.SETTINGS) { entry -> SettingsDestination(nav, entry, container, initialSection = null) }
         composable(Routes.X360_THEMES) { entry ->
             xendroid.compose.ui.x360.X360ThemesScreen()
+        }
+        composable(Routes.BLADES) { entry ->
+            xendroid.compose.ui.x360.BladesScreen()
         }
         // Settings opened at one section ("settings/app:ui"): the Xbox 360 dashboard's tiles.
         composable(

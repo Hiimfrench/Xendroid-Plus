@@ -132,6 +132,26 @@ fun X360ThemesScreen(modifier: Modifier = Modifier) {
                 )
             }
         }
+
+        // Blades Dashboard
+        item {
+            XdCard(title = "Dashboard Blades", icon = XdIcons.monitor) {
+                Text(
+                    text = "Interface Xbox 360 Blades avec onglets verticaux",
+                    color = Color(0xFFAAAAAA),
+                    fontSize = 12.sp,
+                )
+                androidx.compose.material3.Button(
+                    onClick = {
+                        val navController = androidx.navigation.compose.LocalNavController.current
+                        navController.navigate("blades")
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Ouvrir Blades Dashboard")
+                }
+            }
+        }
     }
 }
 
