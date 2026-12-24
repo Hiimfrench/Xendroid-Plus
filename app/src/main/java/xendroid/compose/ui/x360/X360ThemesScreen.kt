@@ -39,7 +39,10 @@ import xendroid.compose.ui.design.XdIcons
  * N'utilise que des composants Compose standard et XdCard.
  */
 @Composable
-fun X360ThemesScreen(modifier: Modifier = Modifier) {
+fun X360ThemesScreen(
+    modifier: Modifier = Modifier,
+    onOpenBlades: () -> Unit = {},
+) {
     val context = LocalContext.current
     var selectedExtraPreset by remember { mutableStateOf<X360ExtraPreset?>(null) }
     var transitionEnabled by remember { mutableStateOf(true) }
@@ -142,10 +145,7 @@ fun X360ThemesScreen(modifier: Modifier = Modifier) {
                     fontSize = 12.sp,
                 )
                 androidx.compose.material3.Button(
-                    onClick = {
-                        val navController = androidx.navigation.compose.LocalNavController.current
-                        navController.navigate("blades")
-                    },
+                    onClick = onOpenBlades,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("Ouvrir Blades Dashboard")

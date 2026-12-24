@@ -406,7 +406,13 @@ fun AppNavHost(
         }
         composable(Routes.SETTINGS) { entry -> SettingsDestination(nav, entry, container, initialSection = null) }
         composable(Routes.X360_THEMES) { entry ->
-            xendroid.compose.ui.x360.X360ThemesScreen()
+            xendroid.compose.ui.x360.X360ThemesScreen(
+                onOpenBlades = {
+                    if (entry.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        nav.navigate(Routes.BLADES)
+                    }
+                }
+            )
         }
         composable(Routes.BLADES) { entry ->
             xendroid.compose.ui.x360.BladesScreen()
